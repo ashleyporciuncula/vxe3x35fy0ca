@@ -27,9 +27,9 @@ button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:
 #tip{position:fixed;left:50%;bottom:102px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:8px 16px;background:#ebe6def2;border:1px solid var(--line);text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}#tip.on{opacity:1}
 #sheet{opacity:.999;position:fixed;left:0;right:0;bottom:0;background:var(--pale);border-top:1px solid var(--line);padding:8px 22px 12px;max-height:calc(100% - 48px);overflow:auto}#sheet>div{max-width:440px;margin:auto}
 #sheet button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border-bottom:1px solid var(--line)}
-#rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}#rooms button{min-height:56px;font-size:18px}#set button{min-height:44px;font-size:15px;color:var(--soft)}#set button:last-child,#set button:nth-last-child(2):has(+[hidden]){border-bottom:0}#set b{font-weight:400}#set [aria-pressed=true] b{color:var(--ink);font-weight:500}
+#rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}#rooms button{min-height:65px;font-size:18px}#set button{min-height:44px;font-size:15px;color:var(--soft)}#set button:last-child,#set button:nth-last-child(2):has(+[hidden]){border-bottom:0}#set b{font-weight:400}#set [aria-pressed=true] b{color:var(--ink);font-weight:500}
 #sheet #tabs{display:flex;gap:26px;border-bottom:1px solid var(--line)}#sheet #tabs button{width:auto;min-height:48px;font-size:17px;color:var(--soft);border-bottom:2px solid transparent;margin-bottom:-1px}#sheet #tabs [aria-selected=true]{color:var(--ink);font-weight:500;border-color:var(--ink)}
-#rooms,#set{min-height:236px;align-content:start}#plain{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding-top:12px;font-size:18px}#plain span{flex:1}#sheet #plain button{width:44px;min-height:44px;border:1px solid var(--line);background:var(--c)}
+#rooms,#set{min-height:265px;align-content:start}#plain{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding-top:12px;font-size:18px}#plain span{flex:1}#sheet #plain button{width:44px;min-height:44px;border:1px solid var(--line);background:var(--c)}
 #ask{padding:18px 0 6px}#ask p{margin:0 0 14px;font-size:18px;text-wrap:balance}#ask button{min-height:52px;font-size:18px;border:0;border-top:1px solid var(--line)}#ask #stay{font-weight:500}
 </style>
 </head>
@@ -43,7 +43,7 @@ button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:
 </div>
 <div id="tip" role="status"></div>
 <section id="sheet" aria-label="Rooms and settings"><div><div id="tabs" role="tablist"><button role="tab" id="tR" aria-controls="rooms">Rooms</button><button role="tab" id="tS" aria-controls="set">Settings</button></div><div id="rooms" role="tabpanel" aria-labelledby="tR"></div><div id="set" role="tabpanel" aria-labelledby="tS">
-<button id="things">Items <b></b></button><button id="marks">Vacuum marks <b></b></button><button id="score">Completion score <b></b></button><button id="snd">Sound <b></b></button><button id="vib">Vibration <b></b></button>
+<button id="things">Items <b></b></button><button id="marks">Vacuum marks <b></b></button><button id="score">Completion score <b></b></button><button id="hints">Hints <b></b></button><button id="snd">Sound <b></b></button><button id="vib">Vibration <b></b></button>
 </div><div id="ask" role="alertdialog" aria-labelledby="askT" hidden><p id="askT"></p><button id="stay">Keep my progress</button><button id="leave"></button></div></div></section>
 <script>
 {
@@ -306,7 +306,7 @@ function overlap(a,b){if(hypot(a.x-b.x,a.y-b.y)>size(a)+size(b))return null;let 
 const keep=o=>{const r=o.c||min(size(o),max(abs(cos(o.a))*o.w+abs(sin(o.a))*o.h,0)),q=o.c||abs(sin(o.a))*o.w+abs(cos(o.a))*o.h;o.x=clamp(o.x,r,WW-r);o.y=clamp(o.y,q,WH-q)};
 function grab(x,y){let b=null,bd=1e9;for(const o of objs){if(o.fix||o.gone)continue;const d=sdf(o,x,y)[0]-(o.s?14:0);if(d<(o.s?6:2)&&d<bd){bd=d;b=o}}if(!b)return false;carry=b;b.ox=b.x;b.oy=b.y;b.hx=b.x-x;b.hy=b.y-y;b.a0=b.a;b.on=0;objs.splice(objs.indexOf(b),1);objs.push(b);handle(b,0);return true}
 function drop(){const o=carry;if(!o)return;carry=null;o.a=o.a0;keep(o);const sink=objs.find(b=>b.sink);
- if(o.s&&sink&&sdf(sink,o.x,o.y)[0]<14){if(o.cat){tip('The cat has other plans');o.x=sink.x+(sink.x<400?150:-150);o.y=sink.y-40;handle(o,0)}else{o.gone=.001;o.tx=sink.x;o.ty=sink.y;sfx('pop');buzz(16,1);put_++;const l=objs.filter(b=>b.s&&!b.cat&&!b.gone).length;if(!l)tip('Everything is put away');return}}
+ if(o.s&&sink&&sdf(sink,o.x,o.y)[0]<14){if(o.cat){hint('The cat has other plans');o.x=sink.x+(sink.x<400?150:-150);o.y=sink.y-40;handle(o,0)}else{o.gone=.001;o.tx=sink.x;o.ty=sink.y;sfx('pop');buzz(16,1);put_++;const l=objs.filter(b=>b.s&&!b.cat&&!b.gone).length;if(!l)hint('Everything is put away');return}}
  /* small things may rest on built-in furniture, everything else slides clear */
  if(o.s){const f=objs.find(b=>b.fix&&!b.sink&&sdf(b,o.x,o.y)[0]<0);if(f){o.on=1;land(o);return}}
  for(let n=0;n<90;n++){let hit=0;for(const b of objs){if(b===o||b.gone||b.on||cosy(o,b))continue;const p=overlap(o,b);if(p){hit=1;if(b.s&&!o.s&&!b.fix){b.x-=p[0]*1.05;b.y-=p[1]*1.05;keep(b)}else{o.x+=p[0]*1.05+rnd(-.5,.5);o.y+=p[1]*1.05+rnd(-.5,.5);keep(o)}}}if(!hit)break;if(n===89)settle(o)}
@@ -318,7 +318,7 @@ function handle(o,down){const k=o.snd;if(k==='squeak'||k==='cat'&&!down||k==='gl
 
 /* ---------- World ---------- */
 let W,H,F,dpr,gw,gh,cell=4.4,Dm,Lx,Ly,tx8,solid,dirty=true,room=0,items=[],trav=[],swirl=[],motes=[],puffs=[],dust0=1,dust=1,n0=1,playing=false,done=false,demo=true,t=0,t0=0,put_=0;
-let pw=store.get('pw',1),hd=store.get('hd',1)?1:0,on=false,ptr=null,PX=0,PY=0,off=0,N={x:400,y:300,a:0},V={x:0,y:0},tg={x:400,y:300},E=0,A=0,Av=0,ang=0,lift=1,C1={x:0,y:0,vx:0,vy:0},keys={},stuck=0,nudge=0,hum=0,bump=0,surf=1,things=store.get('things',1),marks=store.get('marks',1),score=store.get('score',1);
+let pw=store.get('pw',1),hd=store.get('hd',1)?1:0,on=false,ptr=null,PX=0,PY=0,off=0,N={x:400,y:300,a:0},V={x:0,y:0},tg={x:400,y:300},E=0,A=0,Av=0,ang=0,lift=1,C1={x:0,y:0,vx:0,vy:0},keys={},stuck=0,nudge=0,hum=0,bump=0,surf=1,things=store.get('things',1),marks=store.get('marks',1),score=store.get('score',1),hints=store.get('hints',0);
 let cam={x:0,y:0,z:1,tz:1},z0=1,zm=.5,tk={},heap=document.createElement('canvas'),hx=heap.getContext('2d'),cols=[],per=1,dAcc=0,spot=null,spotT=0;
 const HD=()=>HEADS[hd];
 function sizeGL(){if(!ok)return;const g=min(dpr,1.75);cg.width=W*g;cg.height=H*g;gl.viewport(0,0,cg.width,cg.height);gl.uniform1f(U.D,cg.width/W)}
@@ -381,10 +381,10 @@ function step(dt){t+=dt;const P=POWER[pw],R=ROOMS[room],h=HD();
   if(o.k==='clump'){if(on&&d<3){held=1;const b=o.e;if(o.e<cap)o.e=min(cap,o.e+dt*E*P.clump*h.clump/1.7);else stuck+=dt;if(o.e>=1){take(o,1);items.splice(n,1);Av-=16;continue}if(floor(b*3)!==floor(o.e*3)){sfx('thunk');buzz(9,1);Av+=5}}else if(o.e>0)o.e=max(0,o.e-dt*.12);continue}
   if(on&&d<mg&&!under(o.x,o.y)){const g=(1-max(0,d)/mg)*E*surf.s*st;o.vx-=clamp(dx,-40,40)*g*26*dt;o.vy-=clamp(dy,-40,40)*g*26*dt;if(d<4){o.hold+=dt*(.1+.9*E)*st/NEED[o.k];if(o.hold>1){take(o,0);items.splice(n,1);continue}}}else if(o.hold>0)o.hold=max(0,o.hold-dt*2);
   if(o.vx||o.vy){const q=exp(-dt*(soft?11:5));o.vx*=q;o.vy*=q;o.x=clamp(o.x+o.vx*dt,4,WW-4);o.y=clamp(o.y+o.vy*dt,4,WH-4);o.a+=o.vx*dt*.05;if(abs(o.vx)+abs(o.vy)<.5)o.vx=o.vy=0}}
- if(!held)stuck=0;else if(stuck>.6&&!demo&&t-nudge>5){nudge=t;tip(pw===0?'Stuck. Turn the suction up':'Stuck. The nozzle will pull it out')}
+ if(!held)stuck=0;else if(stuck>.6&&!demo&&t-nudge>5){nudge=t;hint(pw===0?'Stuck. Turn the suction up':'Stuck. The nozzle will pull it out')}
  hum-=dt;if(on&&!demo&&E>.6&&hum<0){hum=.085;buzz(held?4:2)} // light motor hum while it grips
  if(playing&&!done&&(spotT-=dt)<0){spotT=.7;spot=null;if(share()<.12&&items.length<8){let b=0,bx,by;for(let y=2;y<gh;y+=2)for(let x=2;x<gw;x+=2){const q=Dm[y*gw+x];if(q>.2){const px=(x+.5)*cell,py=(y+.5)*cell,s=q/(140+hypot(px-N.x,py-N.y));if(s>b){b=s;bx=px;by=py}}}if(b&&share()>0)spot={x:bx,y:by}}
-  if(t-t0>15&&t-nudge>16&&share()<.16&&dust>0){const c=items.filter(o=>o.k==='clump').length;if(items.length&&c===items.length){nudge=t;tip('Hold the nozzle still over the dark clumps')}else if(items.some(o=>under(o.x,o.y))||objs.some(o=>!o.fix&&!o.s&&Dm[floor(o.y/cell)*gw+floor(o.x/cell)]>.3)){nudge=t;tip('Something is still hiding under the furniture')}}}
+  if(t-t0>15&&t-nudge>16&&share()<.16&&dust>0){const c=items.filter(o=>o.k==='clump').length;if(items.length&&c===items.length){nudge=t;hint('Hold the nozzle still over the dark clumps')}else if(items.some(o=>under(o.x,o.y))||objs.some(o=>!o.fix&&!o.s&&Dm[floor(o.y/cell)*gw+floor(o.x/cell)]>.3)){nudge=t;hint('Something is still hiding under the furniture')}}}
  for(let i=motes.length;i--;){const m=motes[i];m.l+=dt*4;m.x+=(N.x-m.x)*dt*7;m.y+=(N.y-m.y)*dt*7;if(m.l>1)motes.splice(i,1)}
  for(let i=puffs.length;i--;){const m=puffs[i];m.l+=dt*2.2;m.x+=m.vx*dt*(1-m.l);m.y+=m.vy*dt*(1-m.l);if(m.l>1)puffs.splice(i,1)}
  for(let i=trav.length;i--;){const q=trav[i];q.t+=dt/q.d;if(q.t>=1){trav.splice(i,1);swirl.push({k:q.k,c:q.c,s:q.s*.62,a:-1.6,v:rnd(11,16),l:rnd(.4,.9),r:rnd(.55,1),x:0,y:0,f:0,rot:q.o*6})}}
@@ -437,7 +437,7 @@ function draw(){const h=HD(),z=cam.z;
  for(const m of puffs){X.fillStyle=`rgba(225,215,200,${.35*(1-m.l)})`;X.beginPath();X.arc(m.x,m.y,5+m.l*16,0,7);X.fill()}
  X.save();X.beginPath();X.rect(0,0,WW,WH);X.clip();X.globalCompositeOperation='lighter';for(const o of objs)if(o.glow){const[a,b,r,c,q]=o.glow,x=o.x+a,y=o.y+b,g=X.createRadialGradient(x,y,4,x,y,r),v=q*(calm?1:1+.09*sin(t*9+o.x)+.06*sin(t*23));g.addColorStop(0,`rgba(${c},${v})`);g.addColorStop(.4,`rgba(${c},${v*.32})`);g.addColorStop(1,`rgba(${c},0)`);X.fillStyle=g;X.fillRect(x-r,y-r,r*2,r*2)}X.restore();
  /* the last bits call for attention, from off screen too */
- if(playing&&!done){flat();const l=items.length<9&&share()<.16?items.map(o=>o.p?o.p[4]||o.p[0]:o):[];if(spot)l.push(spot);for(const o of l){const q=(t*.9+(o.z||0))%1,a=sx(o.x),b=sy(o.y),x=clamp(a,16,W-16),y=clamp(b,TOP+16,F-16);if(x!==a||y!==b){disc(X,x,y,8,'#2c2622');disc(X,x,y,6,'#ffe08a')}else{ring(X,x,y,10+q*20,`rgba(255,224,138,${1-q})`,3)}}world()}
+ if(playing&&!done&&hints){flat();const l=items.length<9&&share()<.16?items.map(o=>o.p?o.p[4]||o.p[0]:o):[];if(spot)l.push(spot);for(const o of l){const q=(t*.9+(o.z||0))%1,a=sx(o.x),b=sy(o.y),x=clamp(a,16,W-16),y=clamp(b,TOP+16,F-16);if(x!==a||y!==b){disc(X,x,y,8,'#2c2622');disc(X,x,y,6,'#ffe08a')}else{ring(X,x,y,10+q*20,`rgba(255,224,138,${1-q})`,3)}}world()}
  X.restore();
  /* strip, tank */
  flat();X.fillStyle='#ebe6de';X.fillRect(0,F,W,BAR);X.fillStyle='#2c262238';X.fillRect(0,F,W,1);X.fillRect(0,TOP-1,W,1);
@@ -458,11 +458,12 @@ function draw(){const h=HD(),z=cam.z;
 
 /* ---------- Controls ---------- */
 let tt;function tip(s){$('tip').textContent=s;$('tip').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('tip').classList.remove('on'),3400)}
-function ui(){$('pl').textContent=POWER[pw].n;[...$('bars').children].forEach((b,i)=>b.className=i<=pw?'on':'');for(const b of $('heads').children)b.setAttribute('aria-pressed',+b.dataset.h===hd);for(const[k,v]of[['things',things],['marks',marks],['score',score],['snd',sound],['vib',vibe]]){$(k).setAttribute('aria-pressed',!!v);$(k).lastElementChild.textContent=v?'On':'Off'}$('vib').hidden=!canVib;$('pct').hidden=!score||demo}
+const hint=s=>{if(hints)tip(s)}; // tips and the rings around the last bits, off unless switched on
+function ui(){$('pl').textContent=POWER[pw].n;[...$('bars').children].forEach((b,i)=>b.className=i<=pw?'on':'');for(const b of $('heads').children)b.setAttribute('aria-pressed',+b.dataset.h===hd);for(const[k,v]of[['things',things],['marks',marks],['score',score],['hints',hints],['snd',sound],['vib',vibe]]){$(k).setAttribute('aria-pressed',!!v);$(k).lastElementChild.textContent=v?'On':'Off'}$('vib').hidden=!canVib;$('pct').hidden=!score||demo}
 function tab(k){$('tabs').hidden=false;$('ask').hidden=true;$('rooms').hidden=k!=='R';$('set').hidden=k!=='S';$('tR').setAttribute('aria-selected',k==='R');$('tS').setAttribute('aria-selected',k==='S')}
 let next=0;function choose(r){if(demo||done||items.length===n0&&dust>dust0*.999)return begin(r);next=r;$('tabs').hidden=$('rooms').hidden=true;$('ask').hidden=false;$('askT').textContent=r===room?`Start ${ROOMS[r].n} again? Your progress will be lost.`:`Leave ${ROOMS[room].n}? Your progress there will be lost.`;$('leave').textContent=r===room?'Start again':`Go to ${ROOMS[r].n}`;$('stay').focus({preventScroll:true})}
 function sheet(o){tab('R');$('sheet').hidden=!o;$('ctl').hidden=o;$('menu').hidden=demo;$('menu').textContent=o?'Back':'Menu';if(carry)drop();playing=!o;ptr=null;on=false;fing.clear();two=null;keys={};ui()}
-function begin(r){audio();demo=false;load(r);cam.z=zm;cam.x=cam.y=0;N.x=tg.x=[430,410,560,480,410,410][r]||WW/2;N.y=tg.y=[270,420,400,230,190,330][r]||WH*.4;hold();cam.tz=z0;sheet(false);tip(things&&all.length?'Hold and drag to vacuum. Pick things up to move them':'Hold and drag to vacuum')}
+function begin(r){audio();demo=false;load(r);cam.z=zm;cam.x=cam.y=0;N.x=tg.x=[430,410,560,480,410,410][r]||WW/2;N.y=tg.y=[270,420,400,230,190,330][r]||WH*.4;hold();cam.tz=z0;sheet(false);hint(things&&all.length?'Hold and drag to vacuum. Pick things up to move them':'Hold and drag to vacuum')}
 function finish(){done=true;show();sfx('done');cam.tz=zm;if(vibe&&canVib)try{navigator.vibrate([20,60,20,60,45])}catch(e){}if(score)setTimeout(()=>{if(done){const s=round(t-t0);tip(`Finished in ${s>=60?floor(s/60)+' min ':''}${s%60} sec`)}},1400)}
 $('rooms').innerHTML=ROOMS.map((r,i)=>r.plain?'':`<button data-r="${i}">${r.n}</button>`).join('')+'<div id="plain"><span>Carpet</span>'+ROOMS.map((r,i)=>r.plain?`<button data-r="${i}" aria-label="${r.n}" style="--c:${r.css}"></button>`:'').join('')+'</div>';
 $('rooms').onclick=e=>{const b=e.target.closest('button');if(b)choose(+b.dataset.r)};
@@ -474,6 +475,7 @@ $('snd').onclick=()=>{sound=1-sound;store.set('snd',sound);ui();audio();sfx('pop
 $('vib').onclick=()=>{vibe=1-vibe;store.set('vib',vibe);ui();buzz(25,1)};
 $('things').onclick=()=>{setThings(1-things);ui()};
 $('marks').onclick=()=>{marks=1-marks;store.set('marks',marks);ui()};
+$('hints').onclick=()=>{hints=1-hints;store.set('hints',hints);if(!hints)$('tip').classList.remove('on');ui()};
 $('score').onclick=()=>{score=1-score;store.set('score',score);ui()};
 /* one finger vacuums or carries, two fingers move and zoom the view */
 const fing=new Map();let two=null;const mid=()=>{const[a,b]=[...fing.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:hypot(a.x-b.x,a.y-b.y)||1}};
